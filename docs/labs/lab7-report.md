@@ -16,9 +16,9 @@
 | Part | Title | Page |
 |------|-------|------|
 | A | Change impact and updated contract | 1 |
-| B | Implementation and regression safe delivery | (see PR #49 and CI evidence) |
-| C | Objective engineering metrics | 5 |
-| D | Release readiness and retrospective | 6 |
+| B | Implementation and regression safe delivery (with PR #49 and CI evidence) | 3 |
+| C | Objective engineering metrics | 4 |
+| D | Release readiness and retrospective | 5 |
 
 ---
 

@@ -16,9 +16,9 @@
 |------|-------|------|
 | A | Sprint 1 continuity and change status | 1 |
 | B | Sprint 2 contracts and working increment | 2 |
-| C | Sprint 3 contracts and working progress | 8 |
-| D | Updated requirements and test traceability | 11 |
-| E | Integrated release candidate | 14 |
+| C | Sprint 3 contracts and working progress | 3 |
+| D | Updated requirements and test traceability | 4 |
+| E | Integrated release candidate | 6 |
 
 ---
 
