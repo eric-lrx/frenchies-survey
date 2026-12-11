@@ -194,6 +194,7 @@ export const api = {
     request<{ id: number; status: SurveyStatus; closedAt: string }>("POST", `/api/surveys/${id}/close`),
   listMyResponses: () => request<MyResponseItem[]>("GET", "/api/responses"),
   getSurveyResponses: (id: number) => request<SurveyResponses>("GET", `/api/surveys/${id}/responses`),
+  duplicateSurvey: (id: number) => request<SurveyDetail>("POST", `/api/surveys/${id}/duplicate`),
 };
 
 export const STATUS_LABELS: Record<SurveyStatus, string> = {
