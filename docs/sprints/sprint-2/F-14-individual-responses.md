@@ -1,5 +1,7 @@
 # F-14 Individual responses and CSV export
 
+Révision du 11/12/2026 : écart contrat/code constaté pendant l'intégration, contrat aligné sur le code.
+
 | | |
 |---|---|
 | Feature | F-14 Individual responses and CSV export |
@@ -40,8 +42,9 @@ Returns all individual responses for a survey owned by the caller.
 }
 ```
 
-### GET /api/surveys/:id/responses/csv
-Returns the same data as a CSV download (Content-Type: text/csv).
+### GET /api/surveys/:id/responses?format=csv
+Returns the same data as a CSV download (Content-Type: text/csv; charset=utf-8,
+Content-Disposition: attachment; filename="survey-<id>-responses.csv").
 
 ## 2. Acceptance criteria
 
@@ -57,14 +60,14 @@ Returns the same data as a CSV download (Content-Type: text/csv).
 | Test ID | Level | Input | Expected | AC |
 |---------|-------|-------|----------|----|
 | TEST-F14-01 | API | GET /api/surveys/:id/responses | 200, correct data | AC-F14-01, AC-F14-02 |
-| TEST-F14-02 | API | GET /api/surveys/:id/responses/csv | 200, text/csv | AC-F14-03 |
+| TEST-F14-02 | API | GET /api/surveys/:id/responses?format=csv | 200, text/csv | AC-F14-03 |
 | TEST-F14-03 | API | GET responses for another owner | 404 | AC-F14-04 |
 
 ## 4. Definition of Done
 
 - [x] Contract written before implementation
 - [x] GET /api/surveys/:id/responses route
-- [x] GET /api/surveys/:id/responses/csv route
+- [x] GET /api/surveys/:id/responses?format=csv route
 - [x] SurveyResponses page with table
 - [x] CSV export button
 - [ ] Teammate review and merge

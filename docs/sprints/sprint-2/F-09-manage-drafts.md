@@ -1,5 +1,7 @@
 # F-09 Manage drafts (Edit and delete DRAFT surveys)
 
+Révision du 11/12/2026 : écart contrat/code constaté pendant l'intégration, contrat aligné sur le code.
+
 | | |
 |---|---|
 | Feature | F-09 Manage drafts |
@@ -25,7 +27,7 @@ replaces the existing one (delete-and-recreate within a transaction).
 | 200 | — | Updated survey returned |
 | 400 | VALIDATION_ERROR | Same rules as POST /api/surveys |
 | 404 | NOT_FOUND | Survey not found or not owned |
-| 409 | INVALID_STATUS | Survey is not DRAFT |
+| 409 | NOT_A_DRAFT | Survey is not DRAFT |
 
 ### DELETE /api/surveys/:id
 Deletes a DRAFT survey and all its questions.
@@ -34,7 +36,7 @@ Deletes a DRAFT survey and all its questions.
 |--------|------|-----------|
 | 204 | — | Deleted |
 | 404 | NOT_FOUND | Not found or not owned |
-| 409 | INVALID_STATUS | Not DRAFT |
+| 409 | NOT_A_DRAFT | Not DRAFT |
 
 ## 2. Acceptance criteria
 
