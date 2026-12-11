@@ -164,7 +164,7 @@ export default function SurveyDetail() {
           <li key={q.id} className="question-item">
             <p className="mb-1 fw-semibold">{q.text}</p>
             {q.type === "RATING" ? (
-              <p className="mb-0 text-body-secondary small">Rating from 1 (very poor) to 5 (excellent)</p>
+              <p className="mb-0 text-body-secondary small">Rating from 1 (very poor) to 10 (excellent)</p>
             ) : (
               <>
                 <p className="mb-1 text-body-secondary small">Single choice</p>
