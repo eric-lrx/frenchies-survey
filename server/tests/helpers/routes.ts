@@ -16,6 +16,7 @@ export const PROTECTED_ROUTES: Route[] = [
   { method: "post", path: "/api/surveys/1/close" },
   { method: "get", path: "/api/surveys/1/responses" },
   { method: "get", path: "/api/surveys/1/responses?format=csv" },
+  { method: "post", path: "/api/surveys/1/duplicate" },
   { method: "get", path: "/api/open-surveys" },
   { method: "get", path: "/api/open-surveys/1" },
   { method: "post", path: "/api/open-surveys/1/responses" },
@@ -34,6 +35,7 @@ export const OWNER_ROUTES: Route[] = [
   { method: "delete", path: "/api/surveys/:id" },
   { method: "post", path: "/api/surveys/:id/close" },
   { method: "get", path: "/api/surveys/:id/responses" },
+  { method: "post", path: "/api/surveys/:id/duplicate" },
 ];
 
 // Owner routes on one survey: another owner gets 404 and no data (TEST-F02-03).
@@ -45,6 +47,7 @@ export const OWNED_SURVEY_ROUTES: Route[] = [
   { method: "delete", path: "/api/surveys/:id" },
   { method: "post", path: "/api/surveys/:id/close" },
   { method: "get", path: "/api/surveys/:id/responses" },
+  { method: "post", path: "/api/surveys/:id/duplicate" },
 ];
 
 // Respondent routes: a Survey Owner gets 403 on each (TEST-F02-02).
