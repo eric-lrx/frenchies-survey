@@ -65,7 +65,7 @@ describe("POST /api/surveys", () => {
     ["a choice question with 1 option", { ...VALID_SURVEY_BODY, questions: [{ text: "Pick one", type: "CHOICE", options: ["Latte"] }] }, "questions[0].options"],
     ["a choice question with 7 options", { ...VALID_SURVEY_BODY, questions: [{ text: "Pick one", type: "CHOICE", options: ["A", "B", "C", "D", "E", "F", "G"] }] }, "questions[0].options"],
     ["duplicate options ignoring case", { ...VALID_SURVEY_BODY, questions: [{ text: "Pick one", type: "CHOICE", options: ["Latte", "latte"] }] }, "questions[0].options"],
-    ["an unknown question type", { ...VALID_SURVEY_BODY, questions: [{ text: "Tell us", type: "TEXT" }] }, "questions[0].type"],
+    ["an unknown question type", { ...VALID_SURVEY_BODY, questions: [{ text: "Tell us", type: "PARAGRAPH" }] }, "questions[0].type"],
   ];
 
   it.each(invalidCases)("TEST-F03-02 rejects %s with 400 and the matching field, storing nothing", async (_label, body, field) => {
@@ -125,5 +125,42 @@ describe("GET /api/surveys and /api/surveys/:id", () => {
     const res = await request(app).get("/api/surveys").set("Cookie", ownerCookie);
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ data: [] });
+  });
+});
+
+describe("POST /api/surveys/:id/duplicate", () => {
+  it("TEST-F18-01 duplicates a CLOSED survey as a new DRAFT with the same questions and options", async () => {
+    const survey = await createSurvey(ownerId, { status: "CLOSED" });
+    const res = await request(app).post(`/api/surveys/${survey.id}/duplicate`).set("Cookie", ownerCookie);
+
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({
+      title: "Spring menu feedback (copy)",
+      description: "Tell us what you think of the new spring menu.",
+      status: "DRAFT",
+      ownerId,
+      publishedAt: null,
+    });
+    expect(res.body.data.id).not.toBe(survey.id);
+    expect(res.body.data.questions).toHaveLength(2);
+    expect(res.body.data.questions[0]).toMatchObject({ position: 1, type: "RATING", text: "How would you rate the new pastries?" });
+    expect(res.body.data.questions[1]).toMatchObject({ position: 2, type: "CHOICE" });
+    expect(res.body.data.questions[1].options.map((o: { label: string }) => o.label)).toEqual(["Latte", "Iced tea", "Espresso"]);
+  });
+
+  it("TEST-F18-02 rejects duplicating a DRAFT or PUBLISHED survey", async () => {
+    for (const status of ["DRAFT", "PUBLISHED"] as const) {
+      const survey = await createSurvey(ownerId, { status });
+      const res = await request(app).post(`/api/surveys/${survey.id}/duplicate`).set("Cookie", ownerCookie);
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe("INVALID_STATUS");
+    }
+  });
+
+  it("TEST-F18-03 rejects duplicating another owner's survey", async () => {
+    const other = await createUser("SURVEY_OWNER", { email: "lucas@test.local" });
+    const survey = await createSurvey(other.id, { status: "CLOSED" });
+    const res = await request(app).post(`/api/surveys/${survey.id}/duplicate`).set("Cookie", ownerCookie);
+    expect(res.status).toBe(404);
   });
 });
