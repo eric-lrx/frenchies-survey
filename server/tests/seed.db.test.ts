@@ -77,4 +77,19 @@ describe("Seed", () => {
   it("refuses to run without a password", async () => {
     await expect(seedDatabase(prisma, "")).rejects.toThrow(/SEED_PASSWORD/);
   });
+  it("TEST-F08-04 (#47) gives the demo data a consistent timeline: created <= published <= responses <= closed", async () => {
+    await seedDatabase(prisma, SEED_TEST_PASSWORD);
+    const surveys = await prisma.survey.findMany({ include: { responses: { select: { submittedAt: true } } } });
+    expect(surveys.length).toBeGreaterThan(0);
+
+    for (const survey of surveys) {
+      const label = survey.title;
+      if (survey.publishedAt) expect(survey.publishedAt.getTime(), `${label}: publishedAt >= createdAt`).toBeGreaterThanOrEqual(survey.createdAt.getTime());
+      if (survey.closedAt) expect(survey.closedAt.getTime(), `${label}: closedAt >= publishedAt`).toBeGreaterThanOrEqual(survey.publishedAt!.getTime());
+      for (const response of survey.responses) {
+        expect(response.submittedAt.getTime(), `${label}: response after publishing`).toBeGreaterThanOrEqual(survey.publishedAt!.getTime());
+        if (survey.closedAt) expect(response.submittedAt.getTime(), `${label}: response before closing`).toBeLessThanOrEqual(survey.closedAt.getTime());
+      }
+    }
+  });
 });

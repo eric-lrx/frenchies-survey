@@ -18,6 +18,8 @@ interface DemoSurvey {
   title: string;
   description: string;
   status: SurveyStatus;
+  // Fixed dates keep the demo timeline consistent (#47): createdAt <= publishedAt <= closedAt.
+  createdAt: string;
   publishedAt?: string;
   closedAt?: string;
   questions: { text: string; type: QuestionType; options?: string[] }[];
@@ -29,6 +31,7 @@ const DEMO_SURVEYS: DemoSurvey[] = [
     title: "Spring menu feedback",
     description: "Tell us what you think of the new spring menu.",
     status: "PUBLISHED",
+    createdAt: "2026-11-01T02:00:00Z",
     publishedAt: "2026-11-02T02:00:00Z",
     questions: [
       { text: "How would you rate the new pastries?", type: "RATING" },
@@ -40,6 +43,7 @@ const DEMO_SURVEYS: DemoSurvey[] = [
     title: "Terrace opening",
     description: "We are thinking of opening a terrace this summer.",
     status: "DRAFT",
+    createdAt: "2026-11-05T02:00:00Z",
     questions: [
       { text: "How much would you enjoy sitting on a terrace?", type: "RATING" },
       { text: "When would you sit outside?", type: "CHOICE", options: ["Morning", "Lunch", "Afternoon"] },
@@ -50,6 +54,7 @@ const DEMO_SURVEYS: DemoSurvey[] = [
     title: "Winter drinks",
     description: "Last winter's seasonal drinks.",
     status: "CLOSED",
+    createdAt: "2026-01-05T02:00:00Z",
     publishedAt: "2026-01-10T02:00:00Z",
     closedAt: "2026-03-01T02:00:00Z",
     questions: [
@@ -62,6 +67,7 @@ const DEMO_SURVEYS: DemoSurvey[] = [
     title: "Barista service",
     description: "How was the service at the counter today?",
     status: "PUBLISHED",
+    createdAt: "2026-11-02T02:00:00Z",
     publishedAt: "2026-11-03T02:00:00Z",
     questions: [
       { text: "How friendly was the barista?", type: "RATING" },
@@ -70,11 +76,12 @@ const DEMO_SURVEYS: DemoSurvey[] = [
   },
 ];
 
-// Demo responses: [respondent, survey title, rating of question 1, option label of question 2].
-const DEMO_RESPONSES: [string, string, number, string][] = [
-  ["alice@customer.test", "Spring menu feedback", 5, "Latte"],
-  ["bruno@customer.test", "Spring menu feedback", 3, "Espresso"],
-  ["chloe@customer.test", "Winter drinks", 4, "Hot chocolate"],
+// Demo responses: [respondent, survey title, rating of question 1, option label of question 2,
+// submission date between the survey's publishedAt and closedAt (#47)].
+const DEMO_RESPONSES: [string, string, number, string, string][] = [
+  ["alice@customer.test", "Spring menu feedback", 5, "Latte", "2026-11-04T03:00:00Z"],
+  ["bruno@customer.test", "Spring menu feedback", 3, "Espresso", "2026-11-05T03:00:00Z"],
+  ["chloe@customer.test", "Winter drinks", 4, "Hot chocolate", "2026-02-01T03:00:00Z"],
 ];
 
 export async function seedDatabase(prisma: PrismaClient, password: string) {
@@ -104,6 +111,7 @@ export async function seedDatabase(prisma: PrismaClient, password: string) {
         title: survey.title,
         description: survey.description,
         status: survey.status,
+        createdAt: new Date(survey.createdAt),
         publishedAt: survey.publishedAt ? new Date(survey.publishedAt) : null,
         closedAt: survey.closedAt ? new Date(survey.closedAt) : null,
         questions: {
@@ -118,7 +126,7 @@ export async function seedDatabase(prisma: PrismaClient, password: string) {
     });
   }
 
-  for (const [email, title, rating, label] of DEMO_RESPONSES) {
+  for (const [email, title, rating, label, submittedAt] of DEMO_RESPONSES) {
     const respondentId = ids.get(email)!;
     const survey = await prisma.survey.findFirstOrThrow({
       where: { title },
@@ -132,6 +140,7 @@ export async function seedDatabase(prisma: PrismaClient, password: string) {
       data: {
         surveyId: survey.id,
         respondentId,
+        submittedAt: new Date(submittedAt),
         answers: {
           create: [
             { questionId: ratingQuestion.id, ratingValue: rating },
