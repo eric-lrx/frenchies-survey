@@ -6,6 +6,7 @@ export type QuestionType = "RATING" | "CHOICE" | "TEXT";
 export interface SurveyInput {
   title: string;
   description: string | null;
+  anonymous: boolean;
   questions: { text: string; type: QuestionType; options: string[] }[];
 }
 
@@ -69,8 +70,10 @@ export function validateSurveyInput(body: unknown): Validation<SurveyInput> {
     });
   }
 
+  const anonymous = input.anonymous === true;
+
   if (Object.keys(fields).length > 0) return { ok: false, fields };
-  return { ok: true, value: { title, description, questions } };
+  return { ok: true, value: { title, description, anonymous, questions } };
 }
 
 // F-06 answer validation (contract section 1, BR-07, BR-08). `questions` are the survey's own

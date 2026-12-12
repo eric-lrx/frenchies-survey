@@ -29,7 +29,7 @@ afterEach(() => {
 describe("Summary screen", () => {
   it("UI-04 shows the empty state with a dash for the average when there is no response", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      json({ data: { surveyId: 7, title: "Spring menu feedback", status: "PUBLISHED", responseCount: 0, questions: QUESTIONS_EMPTY } }),
+      json({ data: { surveyId: 7, title: "Spring menu feedback", status: "PUBLISHED", responseCount: 0, dailyCounts: [], questions: QUESTIONS_EMPTY } }),
     );
     renderSummary();
 
@@ -46,6 +46,7 @@ describe("Summary screen", () => {
           title: "Spring menu feedback",
           status: "PUBLISHED",
           responseCount: 3,
+          dailyCounts: [{ date: "2026-12-12", count: 3 }],
           questions: [
             { ...QUESTIONS_EMPTY[0], average: 4.3, distribution: { "1": 0, "2": 0, "3": 0, "4": 2, "5": 1, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0 } },
             { ...QUESTIONS_EMPTY[1], options: [{ optionId: 5, label: "Latte", count: 2 }, { optionId: 6, label: "Espresso", count: 1 }] },

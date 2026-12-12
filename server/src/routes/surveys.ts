@@ -20,12 +20,13 @@ const SURVEY_DETAIL = {
 
 type SurveyWithQuestions = Prisma.SurveyGetPayload<{ include: typeof SURVEY_DETAIL }>;
 
-function surveyDetail(s: SurveyWithQuestions) {
+function surveyDetail(s: SurveyWithQuestions & { anonymous?: boolean }) {
   return {
     id: s.id,
     title: s.title,
     description: s.description,
     status: s.status,
+    anonymous: s.anonymous ?? false,
     ownerId: s.ownerId,
     createdAt: s.createdAt,
     publishedAt: s.publishedAt,
@@ -49,6 +50,7 @@ surveysRouter.get("/", async (req, res, next) => {
         id: s.id,
         title: s.title,
         status: s.status,
+        anonymous: s.anonymous,
         createdAt: s.createdAt,
         publishedAt: s.publishedAt,
         questionCount: s._count.questions,
@@ -67,13 +69,14 @@ surveysRouter.post("/", async (req, res, next) => {
       sendError(res, 400, "VALIDATION_ERROR", "The survey is not valid.", { fields: result.fields });
       return;
     }
-    const { title, description, questions } = result.value;
+    const { title, description, anonymous, questions } = result.value;
     // One nested create is one transaction: a failure leaves no partial survey.
     const survey = await prisma.survey.create({
       data: {
         ownerId: req.user!.id,
         title,
         description,
+        anonymous,
         questions: {
           create: questions.map((q, i) => ({
             position: i + 1,
@@ -115,7 +118,7 @@ surveysRouter.put("/:id", async (req, res, next) => {
       sendError(res, 400, "VALIDATION_ERROR", "The survey is not valid.", { fields: result.fields });
       return;
     }
-    const { title, description, questions } = result.value;
+    const { title, description, anonymous, questions } = result.value;
     const updated = await prisma.$transaction(async (tx) => {
       await tx.question.deleteMany({ where: { surveyId: id } });
       return tx.survey.update({
@@ -123,6 +126,7 @@ surveysRouter.put("/:id", async (req, res, next) => {
         data: {
           title,
           description,
+          anonymous,
           questions: {
             create: questions.map((q, i) => ({
               position: i + 1,
@@ -245,6 +249,11 @@ surveysRouter.get("/:id/responses", async (req, res, next) => {
       return;
     }
 
+    if (survey.anonymous) {
+      sendError(res, 403, "ANONYMOUS_SURVEY", "Individual responses are not available for anonymous surveys.");
+      return;
+    }
+
     const responses = await prisma.response.findMany({
       where: { surveyId: survey.id },
       orderBy: { submittedAt: "desc" },
@@ -321,19 +330,60 @@ surveysRouter.get("/:id/summary", async (req, res, next) => {
       surveyNotFound(res);
       return;
     }
+
+    const fromStr = req.query.from as string | undefined;
+    const toStr = req.query.to as string | undefined;
+    const fromDate = fromStr ? new Date(fromStr) : undefined;
+    const toDate = toStr ? new Date(toStr + "T23:59:59.999Z") : undefined;
+
+    if ((fromDate && isNaN(fromDate.getTime())) || (toDate && isNaN(toDate.getTime()))) {
+      sendError(res, 400, "INVALID_DATE", "Invalid date format. Use YYYY-MM-DD.");
+      return;
+    }
+    if (fromDate && toDate && fromDate > toDate) {
+      sendError(res, 400, "INVALID_DATE_RANGE", "from must be before or equal to to.");
+      return;
+    }
+
+    const dateFilter: { gte?: Date; lte?: Date } = {};
+    if (fromDate) dateFilter.gte = fromDate;
+    if (toDate) dateFilter.lte = toDate;
+    const hasDateFilter = Object.keys(dateFilter).length > 0;
+
+    const responseWhere = hasDateFilter
+      ? { surveyId: survey.id, submittedAt: dateFilter }
+      : { surveyId: survey.id };
+
+    const responseIds = hasDateFilter
+      ? (await prisma.response.findMany({ where: responseWhere, select: { id: true } })).map((r) => r.id)
+      : undefined;
+
+    const answerFilter = responseIds !== undefined
+      ? { responseId: { in: responseIds } }
+      : {};
+
     const questionIds = survey.questions.map((q) => q.id);
-    const [responseCount, ratingRows, optionRows] = await Promise.all([
-      prisma.response.count({ where: { surveyId: survey.id } }),
+    const [responseCount, ratingRows, optionRows, dailyRows] = await Promise.all([
+      prisma.response.count({ where: responseWhere }),
       prisma.answer.groupBy({
         by: ["questionId", "ratingValue"],
-        where: { questionId: { in: questionIds }, ratingValue: { not: null } },
+        where: { questionId: { in: questionIds }, ratingValue: { not: null }, ...answerFilter },
         _count: { _all: true },
       }),
       prisma.answer.groupBy({
         by: ["optionId"],
-        where: { questionId: { in: questionIds }, optionId: { not: null } },
+        where: { questionId: { in: questionIds }, optionId: { not: null }, ...answerFilter },
         _count: { _all: true },
       }),
+      prisma.$queryRawUnsafe<{ date: string; count: bigint }[]>(
+        `SELECT TO_CHAR("submittedAt", 'YYYY-MM-DD') AS date, COUNT(*)::bigint AS count
+         FROM "Response"
+         WHERE "surveyId" = $1
+         ${fromDate ? `AND "submittedAt" >= $2` : ""}
+         ${toDate ? `AND "submittedAt" <= $${fromDate ? 3 : 2}` : ""}
+         GROUP BY date ORDER BY date`,
+        ...[survey.id, ...(fromDate ? [fromDate] : []), ...(toDate ? [toDate] : [])],
+      ),
     ]);
     res.json({
       data: {
@@ -347,6 +397,7 @@ surveysRouter.get("/:id/summary", async (req, res, next) => {
           ratingCounts: ratingRows.map((r) => ({ questionId: r.questionId, value: r.ratingValue!, count: r._count._all })),
           optionCounts: optionRows.map((r) => ({ optionId: r.optionId!, count: r._count._all })),
         }),
+        dailyCounts: dailyRows.map((r) => ({ date: r.date, count: Number(r.count) })),
       },
     });
   } catch (err) {

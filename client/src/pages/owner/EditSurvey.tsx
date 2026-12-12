@@ -14,6 +14,7 @@ function surveyToDraft(survey: SurveyDetail): SurveyDraft {
   return {
     title: survey.title,
     description: survey.description ?? "",
+    anonymous: survey.anonymous,
     questions: survey.questions.map((q) => ({
       key: nextKey++,
       text: q.text,
@@ -29,7 +30,7 @@ export default function EditSurvey() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [notFound, setNotFound] = useState(false);
-  const [draft, setDraft] = useState<SurveyDraft>({ title: "", description: "", questions: [] });
+  const [draft, setDraft] = useState<SurveyDraft>({ title: "", description: "", anonymous: false, questions: [] });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -154,6 +155,20 @@ export default function EditSurvey() {
             }}
           />
           <FieldError id="description-error" message={errors.description} />
+        </div>
+
+        <div className="form-check mb-4">
+          <input
+            id="survey-anonymous"
+            type="checkbox"
+            className="form-check-input"
+            checked={draft.anonymous}
+            onChange={(e) => setDraft({ ...draft, anonymous: e.target.checked })}
+          />
+          <label htmlFor="survey-anonymous" className="form-check-label">
+            Anonymous responses
+          </label>
+          <div className="form-text">Respondent identities will be hidden from the survey owner.</div>
         </div>
 
         <h2 className="h6">Questions</h2>

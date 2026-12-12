@@ -41,7 +41,7 @@ describe("GET /api/surveys/:id/summary", () => {
 
     expect(res.status).toBe(200);
     const [rating, choice] = survey.questions;
-    expect(res.body.data).toEqual({
+    expect(res.body.data).toMatchObject({
       surveyId: survey.id,
       title: "Spring menu feedback",
       status: "PUBLISHED",

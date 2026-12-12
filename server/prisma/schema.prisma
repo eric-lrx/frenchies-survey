@@ -63,6 +63,7 @@ model Survey {
   title       String
   description String?
   status      SurveyStatus @default(DRAFT)
+  anonymous   Boolean      @default(false)
   createdAt   DateTime     @default(now())
   publishedAt DateTime?
   closedAt    DateTime?
