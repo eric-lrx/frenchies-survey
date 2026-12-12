@@ -19,7 +19,7 @@ describe("UNIT-01 validateSurveyInput", () => {
     const result = validateSurveyInput({ title: "  Menu  ", description: "  ", questions: [choice([" Latte ", "Tea"], "  Drink?  ")] });
     expect(result).toEqual({
       ok: true,
-      value: { title: "Menu", description: null, questions: [{ text: "Drink?", type: "CHOICE", options: ["Latte", "Tea"] }] },
+      value: { title: "Menu", description: null, anonymous: false, questions: [{ text: "Drink?", type: "CHOICE", options: ["Latte", "Tea"] }] },
     });
   });
 

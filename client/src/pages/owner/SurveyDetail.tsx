@@ -115,6 +115,7 @@ export default function SurveyDetail() {
           {survey.title}
         </h1>
         <StatusBadge status={survey.status} />
+        {survey.anonymous && <span className="badge bg-secondary">Anonymous</span>}
         {survey.status === "DRAFT" && (
           <>
             <Link to={`/owner/surveys/${survey.id}/edit`} className="btn btn-outline-secondary btn-sm ms-auto">
@@ -133,9 +134,11 @@ export default function SurveyDetail() {
             <Link to={`/owner/surveys/${survey.id}/summary`} className="btn btn-outline-secondary btn-sm ms-auto">
               View results
             </Link>
-            <Link to={`/owner/surveys/${survey.id}/responses`} className="btn btn-outline-secondary btn-sm">
-              Individual responses
-            </Link>
+            {!survey.anonymous && (
+              <Link to={`/owner/surveys/${survey.id}/responses`} className="btn btn-outline-secondary btn-sm">
+                Individual responses
+              </Link>
+            )}
           </>
         )}
         {survey.status === "PUBLISHED" && (

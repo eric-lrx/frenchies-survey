@@ -58,6 +58,7 @@ export interface SurveyListItem {
   id: number;
   title: string;
   status: SurveyStatus;
+  anonymous: boolean;
   createdAt: string;
   publishedAt: string | null;
   questionCount: number;
@@ -83,6 +84,7 @@ export interface SurveyDetail {
   title: string;
   description: string | null;
   status: SurveyStatus;
+  anonymous: boolean;
   ownerId: number;
   createdAt: string;
   publishedAt: string | null;
@@ -92,6 +94,7 @@ export interface SurveyDetail {
 export interface NewSurveyBody {
   title: string;
   description: string | null;
+  anonymous?: boolean;
   questions: { text: string; type: QuestionType; options?: string[] }[];
 }
 
@@ -164,12 +167,18 @@ export type QuestionSummary =
   | { questionId: number; position: number; text: string; type: "CHOICE"; options: { optionId: number; label: string; count: number }[] }
   | { questionId: number; position: number; text: string; type: "TEXT"; answerCount: number };
 
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
 export interface SurveySummary {
   surveyId: number;
   title: string;
   status: SurveyStatus;
   responseCount: number;
   questions: QuestionSummary[];
+  dailyCounts: DailyCount[];
 }
 
 export const api = {
@@ -189,7 +198,13 @@ export const api = {
   submitResponse: (surveyId: number, answers: AnswerBody[]) =>
     request<SubmittedResponse>("POST", `/api/open-surveys/${surveyId}/responses`, { answers }),
   getResponse: (id: number) => request<ResponseDetail>("GET", `/api/responses/${id}`),
-  getSummary: (id: number) => request<SurveySummary>("GET", `/api/surveys/${id}/summary`),
+  getSummary: (id: number, from?: string, to?: string) => {
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    const qs = params.toString();
+    return request<SurveySummary>("GET", `/api/surveys/${id}/summary${qs ? `?${qs}` : ""}`);
+  },
   closeSurvey: (id: number) =>
     request<{ id: number; status: SurveyStatus; closedAt: string }>("POST", `/api/surveys/${id}/close`),
   listMyResponses: () => request<MyResponseItem[]>("GET", "/api/responses"),

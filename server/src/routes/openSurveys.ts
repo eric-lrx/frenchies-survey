@@ -95,6 +95,7 @@ openSurveysRouter.post("/:id/responses", async (req, res, next) => {
             select: {
               id: true,
               status: true,
+              anonymous: true,
               questions: { orderBy: { position: "asc" }, select: { id: true, type: true, options: { select: { id: true } } } },
             },
           });

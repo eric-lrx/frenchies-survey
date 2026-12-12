@@ -14,7 +14,7 @@ const newQuestion = (): QuestionDraft => ({ key: nextKey++, text: "", type: "RAT
 
 export default function NewSurvey() {
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<SurveyDraft>(() => ({ title: "", description: "", questions: [newQuestion()] }));
+  const [draft, setDraft] = useState<SurveyDraft>(() => ({ title: "", description: "", anonymous: false, questions: [newQuestion()] }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -103,6 +103,20 @@ export default function NewSurvey() {
             }}
           />
           <FieldError id="description-error" message={errors.description} />
+        </div>
+
+        <div className="form-check mb-4">
+          <input
+            id="survey-anonymous"
+            type="checkbox"
+            className="form-check-input"
+            checked={draft.anonymous}
+            onChange={(e) => setDraft({ ...draft, anonymous: e.target.checked })}
+          />
+          <label htmlFor="survey-anonymous" className="form-check-label">
+            Anonymous responses
+          </label>
+          <div className="form-text">Respondent identities will be hidden from the survey owner.</div>
         </div>
 
         <h2 className="h6">Questions</h2>
