@@ -14,6 +14,7 @@ export interface QuestionDraft {
 export interface SurveyDraft {
   title: string;
   description: string;
+  anonymous: boolean;
   questions: QuestionDraft[];
 }
 
@@ -21,6 +22,7 @@ export function toBody(draft: SurveyDraft): NewSurveyBody {
   return {
     title: draft.title.trim(),
     description: draft.description.trim() || null,
+    anonymous: draft.anonymous,
     questions: draft.questions.map((q) =>
       q.type === "CHOICE"
         ? // Empty option rows are ignored, not sent.

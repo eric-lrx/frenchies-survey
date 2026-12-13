@@ -179,7 +179,7 @@ textarea:focus-visible {
   gap: 0.5rem;
 }
 
-/* Large touch targets for the 1 to 5 scale; the number is the label. */
+/* Large touch targets for the 1 to 10 scale; the number is the label. */
 .rating-choice {
   display: inline-flex;
   align-items: center;

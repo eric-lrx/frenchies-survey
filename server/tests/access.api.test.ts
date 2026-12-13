@@ -75,7 +75,7 @@ describe("Owner routes", () => {
 
     for (const route of OWNER_ROUTES) {
       const path = route.path.replace(":id", String(survey.id));
-      const res = await request(app)[route.method](path).set("Cookie", cookie).send(route.method === "post" ? VALID_SURVEY_BODY : undefined);
+      const res = await request(app)[route.method](path).set("Cookie", cookie).send(route.method === "post" || route.method === "put" ? VALID_SURVEY_BODY : undefined);
       expect(res.status, `${route.method.toUpperCase()} ${path}`).toBe(403);
       expect(res.body.error.code).toBe("FORBIDDEN");
     }
